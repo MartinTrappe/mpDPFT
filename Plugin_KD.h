@@ -40,7 +40,6 @@ double KDapr(int D, double A, double B);
 double KDasymp(int D, double A, double B);
 double KD(int D, double A, double B, double &abserr, double reltolx, KDintegrationParams &KDip);
 
-double dvdu(double u, double v, double A, double B, double gamma);
 bool is_close(double a, double b, double atol = 1.e-8);
 double fcontour(double u, void *params);
 double fcontour_gaussian(double u, void *params);
@@ -51,5 +50,6 @@ void writeVectorsToFile(const std::vector<double>& vec1, const std::vector<doubl
 double log_uniform(double min, double max, std::mt19937& gen);
 int run_range(int fnum, double scale, double amin, double amax, double bmin, double bmax);
 int run_full_range(void);
+inline double tov(double u, void *params);
 
 #endif

@@ -308,6 +308,23 @@ void Gets1s2(double phi, double s0, double A, double Bcube, double thirdBcube, d
 double KD_Contour(int D, double A, double B, KDintegrationParams &KDip){
     //KDip.IntegrationArraySize = 10000; CHANGE
     //KDip.minB = 0.01; CHANGE
+    if(A > 0 && B > 0 && abs(A)>(1.e4*abs(B)) && abs(B) > 1.e-4){
+        double PI = std::numbers::pi; 
+        double nu1 = sqrt(A) + pow(B, 3.) / (24.*pow(A, 3./2.)) - PI/4. - PI*D/2.;
+        double bracket = 1 + D*D/(8*A)*(5./2.-D*D);
+        double curly = bracket*cos(nu1) - D*D/(2*sqrt(A))*sin(nu1);
+        return sqrt(2/PI) * pow(A, D/2. - 1./4.) * curly;
+    } else if (A < 0 && B > 0 && abs(A)>(1.e4*abs(B)) && abs(B) > 1.e-4){
+        double PI = std::numbers::pi; 
+        double nu2 = pow(B, 3./2.)/(4*sqrt(-A)) -2./3. * pow(-A/B, 3./2.) - PI/4. - PI*D/2.;
+        double curly = (1 - pow(B, 3.)/(16.*A*A)) * cos(nu2) - (pow(B, 3./2.)) / (16*A*A) * D*D * sin(nu2);
+        return 1/sqrt(PI) * (pow(B, 3.*D/2. + 3./4.)) / (pow(2., D)*pow(-A, D/2+3./4.));
+    } else if (abs(B) > 1.e4*abs(A) && abs(A)>1.e-4){
+        double PI = std::numbers::pi; 
+        double nu3 = A / (sqrt(2.)*pow(B, 3./4.)) + sqrt(2.)/3. * pow(B, 3./4.) - PI*D/2. - PI/4. ;
+        double curly = cos(nu3) - D*(D+3)/(2*sqrt(2)*pow(B, 3./4.)) * sin(nu3);
+        return sqrt(2./PI)*pow(B, 3.*D/4. - 3./8.) / pow(2., D/2.+1./4.) * curly;
+    }
     return KD_contour(D, A, B, KDip);
 }
 
@@ -403,6 +420,7 @@ double KD(int D, double A, double B, double &abserr, double reltolx, KDintegrati
             // LOOP FROM phi0 < 0 to 0.
             double testK = ABS(phi0p)/dd;
             if (testK > maxK) {
+                cout << "KDapr1: " << A << " " << B << endl;
                 abserr = 0.;
                 double appr = KDapr(D,A,B);
                 if (false)
@@ -457,6 +475,8 @@ double KD(int D, double A, double B, double &abserr, double reltolx, KDintegrati
         F.params = &params;
         double testK = (lim2-lim1)/dd;
         if(testK<0. || testK>2147483646.){
+            cout << "KDapr2: " << A << " " << B << endl;
+
             if (false){
                     printf("Contour %f %f %f \n", A, B, KDval); // CHANGE
                     printf("Res %f %f %f \n", A, B, res); // CHANGE
@@ -500,6 +520,8 @@ double KD(int D, double A, double B, double &abserr, double reltolx, KDintegrati
             F.params = &params;
             double testK = (lim2-lim1)/dd;
         	if(testK<0. || testK>2147483646.){
+                cout << "KDapr3: " << A << " " << B << endl;
+
                 if (false){
                     printf("Contour %f %f %f \n", A, B, KDval); // CHANGE
                     printf("Res %f %f %f \n", A, B, res); // CHANGE
@@ -569,24 +591,61 @@ struct params_t {
     int calls;
 };
 
-double dvdu(double u, double v, double A, double B, double gamma){
-
-    double g = 4*pow(B, 3)*pow(u, 4)*pow(gamma, 4);
-
-    double p0 = pow(u, 2)*(-1+4*A*pow(u,2)*pow(gamma, 2) + g);
-    double p1 = pow(v, 2)*(1 + 8*A*pow(u, 2)*pow(gamma, 2) + g);
-    double p2 = pow(v, 4)*4*pow(gamma, 2)*(A - pow(B, 3)*pow(u, 2)*pow(gamma, 2));
-    double p3 = 4*pow(B, 3)*pow(gamma, 4)*pow(v, 6);
-
-    double numerator = p0+p1+p2-p3;
-    double denominator = 2*u*v*(1+g+4*pow(B, 3)*pow(gamma, 4)*pow(v, 2)*(2*pow(u, 2)+pow(v, 2)));
-    double val = numerator / denominator;
-
-    return val;
-}
 
 bool is_close(double a, double b, double atol) {
     return std::abs(a - b) <= atol;
+}
+
+inline double tov(double u, void *params){
+    int coeff = (u < 1) ? -1 : 1;
+    params_t *p = (params_t *)params;  // Cast params to the correct type
+
+    //if(u > 0.98 && u < 1.02)
+        //return tov(0.98, params) + ( tov(1.02, params)-tov(0.98, params) ) / (1.02-0.98) * (u-0.98);
+
+    // Access parameters
+    double A = p->A;
+    double B = p->B;
+    double gamma = p->gamma;
+    double eta = p->eta;
+    double g2 = p->g2;
+    double g4 = p->g4;
+    double g6 = p->g6;
+    double e2 = p->e2;
+    double A2 = p->A2;
+    double B3 = p->B3;
+    double B6 = p->B6;
+
+    double u2 = pow(u, 2);
+    double u3 = pow(u, 3);
+    double u4 = pow(u, 4);
+    double u6 = pow(u, 6);
+    double A0, B0;
+
+    // Determine v based on contour
+    double p0, p1, p2, p3, p4, p5, p6, p7, p8;
+
+    if (u==1){
+        return 0;
+    } else {
+        p0 = 3*A*u*g2;
+        p1 = 2*B3*u3*g4;
+        p2 = 3*gamma*eta;
+        p3 = 9*(A2+B3)*u2*g2;
+        p4 = 24*A*B3*u4*g4;
+        p5 = 16*B6*u6*g6;
+        p6 = 6*u*gamma*(3*A + 4*B3*u2*g2 )*eta;
+        p7 = 9*e2;
+        p8 = 6*B3*u*g4;
+
+        A0 = p0 - p1 - p2;
+        B0 = sqrt( g2 * (p3 + p4 + p5 - p6 + p7));
+
+        if (is_close(A0, -B0, 1e-12) && (0.9 <= u && u <= 1.1)){
+            return u-1;
+        }else
+            return coeff * sqrt( (A0 + B0) / (p8));
+    }
 }
 
 double fcontour(double u, void *params){
@@ -609,12 +668,7 @@ double fcontour(double u, void *params){
     double cosim = p->cosim;
     double sinim = p->sinim;
 
-    int coeff = (u < 1) ? -1 : 1;
-
-    double v;
-
-    // Determine v based on contour
-    double p0, p1, p2, p3, p4, p5, p6, p7, p8;
+    double v = tov(u, params);
 
     double u2 = pow(u, 2);
     double u3 = pow(u, 3);
@@ -622,31 +676,6 @@ double fcontour(double u, void *params){
     double u6 = pow(u, 6);
     double A0, B0;
 
-    if (u==1){
-        v=0;
-    } else {
-        p0 = 3*A*u*g2;
-        p1 = 2*B3*u3*g4;
-        p2 = 3*gamma*eta;
-        p3 = 9*(A2+B3)*u2*g2;
-        p4 = 24*A*B3*u4*g4;
-        p5 = 16*B6*u6*g6;
-        p6 = 6*u*gamma*(3*A + 4*B3*u2*g2 )*eta;
-        p7 = 9*e2;
-        p8 = 6*B3*u*g4;
-
-        A0 = p0 - p1 - p2;
-        B0 = sqrt( g2 * (p3 + p4 + p5 - p6 + p7));
-
-        if (is_close(A0, -B0, 1e-12) && (0.9 <= u <= 1.1))
-            v = u-1;
-        else
-            v = coeff * sqrt( (A0 + B0) / (p8));
-            if (u>0.000119110791 && u<0.000119110793){
-            printf("A0: %.14f, B0: %.14f, p8: %.14f, sqrtinterior: %.14f, sqrt: %.14f\n", A0, B0, p8, (A0 + B0) / (p8), sqrt( (A0 + B0) / (p8)));
-            }
-
-    }
     double v2 = pow(v, 2);
     double v3 = pow(v, 3);
     double v4 = pow(v, 4);
@@ -659,7 +688,9 @@ double fcontour(double u, void *params){
     double dvdu_term;
     if (u==1 || (is_close(u, v+1, 1e-12))/* && (0.9 <= u <= 1.1))*/ ){
         dvdu_term = 1.;
-    } else {
+    //} else if(u>0.98 && u <1.02){
+    //    dvdu_term = ( tov(1.001, params)-tov(0.999, params) ) / (1.001-0.999);
+    } else {    
         double g = 4*B3*u4*g4;
         double p00 = u2*(-1 + 4*A*u2*g2 + g);
         double p01 = v2*(1 + 8*A*u2*g2 + g);
@@ -669,11 +700,6 @@ double fcontour(double u, void *params){
         double numerator = p00+p01+p02-p03;
         double denominator = 2*u*v*(1 + g + 4*B3*g4*v2*(2*u2+v2) );
         dvdu_term = numerator / denominator;
-        if (u>0.000119110791 && u<0.000119110793){
-            double test = (1 + 8*A*u2*g2 + g);
-            printf("v2: %.12f, A: %.12f, g2: %.12f, g: %.12f test: %.12f\n", v2, A, g2, g, test);
-            printf("p00: %.12f, p01: %.12f, p02: %.12f, p03: %.12f, num: %.12f, denom: %.12f \n", p00, p01, p02, p03, numerator, denominator);
-        }
     }
 
     double re = exp(Reexponent);
@@ -681,7 +707,6 @@ double fcontour(double u, void *params){
     double val, val1, val2;
 
     if (D==1){
-
         val1 = (u2-v2) * (cosim - dvdu_term * sinim); // Re
         val2 = 2*u*v * (sinim + dvdu_term * cosim); // Im * Im
         val = - re * (val1 + val2) / (4*gamma*pow((u2+v2), 2));
@@ -694,10 +719,11 @@ double fcontour(double u, void *params){
         val2 =  - (-4*u3*v+4*u*v3) * (sinim + dvdu_term * cosim);
         val = re * (val1 + val2) / (16*g3*pow((u2+v2), 4));
     }
-    if (u>0.000119110791 && u<0.000119110793){
-    printf("A: %f, B: %f, u: %.12f, val: %.12f \n", A, B, u, val);
-    printf("v: %.12f, dvdu: %.12f, val1: %.12f, val2: %.12f \n", v, dvdu_term, val1, val2);
-    }
+    //if (u>0.000119110791 && u<0.000119110793){
+    //printf("A: %f, B: %f, u: %.12f, val: %.12f \n", A, B, u, val);
+    //printf("v: %.12f, dvdu: %.12f, val1: %.12f, val2: %.12f \n", v, dvdu_term, val1, val2);
+    //}
+
     return val;
 }
 
@@ -792,7 +818,6 @@ double fcontour_gaussian(double u, void *params){
         double numerator = p00+p01+p02-p03;
         double denominator = 2*u*v*(1 + g + 4*B3*g4*v2*(2*u2+v2) );
         dvdu = numerator / denominator;
-        //printf("dvdu %12.8f %12.8f %12.8f %12.8f %12.8f %12.8f %12.8f\n", g, p00, p01, p02, p03, numerator, denominator);
     }
 
     double dvdu2 = pow(dvdu, 2);
@@ -808,7 +833,6 @@ double fcontour_gaussian(double u, void *params){
     t03 = -4*B3*g4 + (-u2 + 3*v2) / u2v2_3;
     t04 = 4*B3*g4 + 1 / (u2v2_2);
     ddvduu = (t01 + t02 + u*(t03 + dvdu2 * t04)) / (u*v*t04);
-    //printf("ddvduu %f %f %f %f %f %f\n", t01, t02, t03, t04, u, v);
 
     double a, b, c;
     a = -A*gamma*v + v/(4*gamma*(1+v2)) + 1./3*B3*g3*(-3*v+v3);
@@ -867,7 +891,7 @@ double fcontour_gaussian(double u, void *params){
 double KD_contour(int D, double A, double B, KDintegrationParams &KDip){
 
     double gamma;
-    if ( (A > 0 && A < 5e5 && B < 0.01) || (A >= 5e5 && B < 1) )
+    if ( (A > 0 && A < 5.e5 && B < 0.01) || (A >= 5e5 && B < 1) )
         gamma = 0.5 * 1./sqrt(A);
     else
         gamma = sqrt( (-A + sqrt(pow(A, 2) + pow(B, 3))) / (2*pow(B, 3)) );
@@ -903,31 +927,40 @@ double KD_contour(int D, double A, double B, KDintegrationParams &KDip){
     int L = 1;
     double result_gaussian;
     int IntegrationArraySize = 1000;
+
+    //for (double u=0.; u<2;u+=0.01)
+    //    fcontour(u, &params);
+    //return 0;
+
     if(abs(fcontour(0.999, &params)) > 1.e-5 && abs(fcontour(0.94, &params)) < 1.e-6 && abs(fcontour(1.06, &params)) < 1.e-6){
         if(check_gaussian_profile(&params, 1.e-4)){
-            cout << "gaussian1" << endl;
+            //printf("Gaussian1: A = %f B = %f \n", A, B);
             result = fcontour_gaussian(1.000001, &params);
         }else{
-            cout << "gaussian2" << endl;
+            //printf("Gaussian2: A = %f B = %f \n", A, B);
 
             gsl_integration_workspace *workspace = gsl_integration_workspace_alloc(IntegrationArraySize);
             gsl_set_error_handler_off();
             int status = gsl_integration_qags(&F, 0.8, 1.2, 1e-6, 1e-4, IntegrationArraySize, workspace, &result, &error);
-            if (status != GSL_SUCCESS){
-                printf("Error in delta gsl approximation\n");
-            }
+            //if (status != GSL_SUCCESS){
+            //    printf("Error in delta gsl approximation\n");
+            //}
             gsl_integration_workspace_free(workspace);
 
         }
     } else {
-        //printf("integral");
+        double intervalend = 3.;
+        if(abs(A) < 0.1*B && B < 0.1){
+            intervalend=10.;
+            //cout << "interval redefinition: " << A << " " << B << endl;
+        }
 
         gsl_integration_workspace *workspace = gsl_integration_workspace_alloc(IntegrationArraySize);
         gsl_set_error_handler_off();
-        int status = gsl_integration_qags(&F, 1e-4, 3., 1e-6, 1e-4, IntegrationArraySize, workspace, &result, &error);
+        int status = gsl_integration_qags(&F, 1.e-4, intervalend, 1e-6, 1e-4, IntegrationArraySize, workspace, &result, &error);
         if (status != GSL_SUCCESS){
             double resultp1, resultp2, resultp3;
-            printf("KD_contour: Error in integration: %s\n A = %f B = %f -> result %f\n", gsl_strerror(status),A,B, result);
+            //printf("KD_contour: Error in integration: %s\n A = %f B = %f -> result %f\n", gsl_strerror(status),A,B, result);
             gsl_integration_workspace *workspace2 = gsl_integration_workspace_alloc(IntegrationArraySize);
             gsl_integration_workspace *workspace3 = gsl_integration_workspace_alloc(IntegrationArraySize);
             gsl_integration_workspace *workspace4 = gsl_integration_workspace_alloc(IntegrationArraySize);

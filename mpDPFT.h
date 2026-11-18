@@ -68,7 +68,7 @@ struct GDstruct {\
 };
 
 struct flagstruct{\
-  int FFTW = 0; int RefData = 0; int CurlyA = 0; int PolyLogs = 0; int Del = 0; int Export = 0; int Gyk = 0; int LIBXC = 0; int ForestGeo = 0; int InitializeDensities = 1; int GetOrbitals = 1; int ChemistryEnvironment = 1; int SCO = 0; int KD = 0; int ExportCubeFile = 0; int vW = 0; int periodic = 0; int AdiabaticEnergy = 0;
+  int FFTW = 0; int RefData = 0; int CurlyA = 0; int PolyLogs = 0; int Del = 0; int Export = 0; int Gyk = 0; int LIBXC = 0; int ForestGeo = 0; int InitializeDensities = 1; int GetOrbitals = 1; int ChemistryEnvironment = 1; int SCO = 0; int KD = 0; int ExportCubeFile = 0; int vW = 0; int mos=0; int periodic = 0; int AdiabaticEnergy = 0;
 };
 
 struct reportstruct {\
@@ -92,6 +92,8 @@ struct datastruct {\
   ostringstream epslatexSTART; ostringstream square; ostringstream rectangle; ostringstream epslatexLineStyles; ostringstream epslatexEND; ostringstream TeX1; ostringstream TeX2; ostringstream IncludeGraphicsSTART; ostringstream includeGraphics; ostringstream include3Graphics; ostringstream IncludeGraphicsEND; int SwarmParticle; ostringstream IntermediateEnergies; vector<string> EnergyNames;\
   //support & data fields and special functions:
   vector<double> Lattice; vector<double> kLattice; vector<double> lattice; vector<int> SymmetryMask; vector<int> IndexList; int SplineType; int StrideLevel; int MaxStrideLevel; double InterpolAcc; double UpdateSymMaskFraction; vector<spline1dinterpolant> TmpSpline1D; vector<spline2dinterpolant> TmpSpline2D; vector<spline3dinterpolant> TmpSpline3D; vector<double> Stridelattice; int stride; vector<vector<double>> Env; vector<vector<double>> Den; vector<vector<double>> V; double* LIBXC_rho = NULL; double* LIBXC_sigma = NULL; double* LIBXC_exc = NULL; double* LIBXC_vxc = NULL; double* LIBXC_vsigma = NULL; vector<vector<spline2dinterpolant>> FieldInterpolations; vector<double> SmoothRandomField; vector<vector<double>> Dx; vector<vector<double>> Dy; vector<vector<double>> Dz; vector<vector<double>> D2x; vector<vector<double>> D2y; vector<vector<double>> D2z; vector<vector<double>> GradSquared; vector<vector<double>> Laplacian; vector<vector<double>> SqrtDenDx; vector<vector<double>> SqrtDenDy; vector<vector<double>> SqrtDenDz; vector<vector<double>> SqrtDenGradSquared; spline1dinterpolant PolyLogm1half; spline1dinterpolant PolyLog3half; spline1dinterpolant PolyLog5half; spline1dinterpolant PolyLog1half; spline1dinterpolant PolyLogm3half; spline1dinterpolant AuxDawsonErfc; spline1dinterpolant CurlyA; vector<double> AverageDensity; /*spline1dinterpolant HG1F2_a; spline1dinterpolant HG1F2_b;*/ spline1dinterpolant Gykspline1D; spline1dinterpolant Gykspline2D; spline1dinterpolant Gykspline3D; vector<vector<double>> eta; KDparams KD; \
+  // momentum DPFT variables
+  vector<vector<double>> SqrtDenD2x; vector<vector<double>> SqrtDenD2y; vector<vector<double>> SqrtDenD2z; vector<vector<double>> SqrtDenLaplacian; \
   //auxilliary variables:
   vector<double> TmpAbundances; vector<vector<double>> OldDen; vector<vector<double>> OldV; vector<double> OldmuVec; vector<double> PreviousmuVec; vector<double> OldAbundances; int SCcount = 0; int FrameCount = 0; int ExitSCloop = 0; int ExitSCcount = 0; double CC; vector<double> CChistory; int ompThreads; int FourierFilterPercentage; int BottomCutoff; int TopCutoff; mt19937_64 MTGEN; uniform_real_distribution<double> RN; uniform_real_distribution<double> RNpos; vector<double> AdmixSignal; vector<double> OldAdmixSignal; double OldCC; double FigureOfMerit; vector<vector<vector<int>>> nAiTevals; vector<double> OldnAiTEVALS; vector<double> booleCoefficients = {{7.,32.,12.,32.,7.}}; pulaystruct Pulay; int Index; int Species; GDstruct GradDesc; int FocalSpecies; double Stride; double StrideOriginal; double StrideMax; double y; int yCount; int ySteps; int yStepsOriginal; int yStepsMax; bool TrappedQ = false; bool BPreductionInProgress = false; vector<double> VEC; double CalculateEnergyQ = true; double lambda; int stall = 0; vector<vector<double>> TestMat; string AuxString = "";\
   //output variables
@@ -208,7 +210,7 @@ void FourierFilter(vector<double> &Field, datastruct &data);
 void ExpandSymmetry(int ExpandDensityQ, vector<double> &Field, datastruct &data);
 
 // G L O B A L   I N I T I A L I Z A T I O N S
-inline void SetOmpThreads(taskstruct &task,datastruct &data){ if(task.Type==44) data.ompThreads = 1; else data.ompThreads = (int)4/*omp_get_max_threads()*/; cout << "SetOmpThreads to " << data.ompThreads; }
+inline void SetOmpThreads(taskstruct &task,datastruct &data){ if(task.Type==44) data.ompThreads = 1; else data.ompThreads = omp_get_max_threads(); cout << "SetOmpThreads to " << data.ompThreads; }
 void RetrieveTask(datastruct &data,taskstruct &task);
 void SetupSCO(datastruct &data);
 void SanityChecks(datastruct &data);

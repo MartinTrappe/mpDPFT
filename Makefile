@@ -2,7 +2,7 @@ NUM_CORES := $(shell nproc)
 
 CXX = g++
 CXXSTD = -std=c++20 -static
-CXXFLAGS = -I/opt/etsf/include -I${CURDIR}/Eigen_Headers -I${CURDIR}/utils -fopenmp -D_GLIBCXX_PARALLEL -mtune=native -march=native -funroll-loops -fconcepts -Wno-volatile
+CXXFLAGS = -I/opt/etsf/include -I${CURDIR}/Eigen_Headers -I${CURDIR}/utils -I${CURDIR}/routines -fopenmp -D_GLIBCXX_PARALLEL -mtune=native -march=native -funroll-loops -fconcepts -Wno-volatile
 #for NSCC aspire2
 #CXXFLAGS = -I/home/users/nus/cqtmst/scratch/gsl/include -I/home/users/nus/cqtmst/scratch/libxc/include -I/home/users/nus/cqtmst/scratch/fftw/include -I/opt/etsf/include -I${CURDIR}/Eigen_Headers -fopenmp -D_GLIBCXX_PARALLEL -mtune=native -march=native -funroll-loops -fconcepts -Wno-volatile
 CXXOPTFLAGS = -flto=$(shell nproc) -O3
@@ -41,8 +41,8 @@ LDFLAGS= -L${EBROOTGSL} -L/usr -L/usr/local/lib -L/opt/etsf -L/opt/etsf/lib -L/u
 
 #################### END USER INPUT ####################
 
-OBJS = mpDPFTmain.o mpDPFT.o Plugin_KD.o Plugin_Triangulation.o Plugin_1pEx.o Plugin_1pEx_Rho1p.o Plugin_OPT.o Plugin_cec14_test_func.o statistics.o specialfunctions.o solvers.o optimization.o linalg.o kernels_sse2.o kernels_fma.o kernels_avx2.o interpolation.o integration.o fasttransforms.o diffequations.o dataanalysis.o ap.o alglibmisc.o alglibinternal.o utils/interactions.o utils/potentials.o
-HEADERS = stdafx.h statistics.h specialfunctions.h solvers.h optimization.h linalg.h kernels_sse2.h kernels_fma.h kernels_avx2.h interpolation.h integration.h fasttransforms.h diffequations.h dataanalysis.h ap.h alglibmisc.h alglibinternal.h utils/interactions.h utils/potentials.h
+OBJS = mpDPFTmain.o mpDPFT.o Plugin_KD.o Plugin_Triangulation.o Plugin_1pEx.o Plugin_1pEx_Rho1p.o Plugin_OPT.o Plugin_cec14_test_func.o statistics.o specialfunctions.o solvers.o optimization.o linalg.o kernels_sse2.o kernels_fma.o kernels_avx2.o interpolation.o integration.o fasttransforms.o diffequations.o dataanalysis.o ap.o alglibmisc.o alglibinternal.o utils/interactions.o utils/potentials.o routines/field_gradients.o
+HEADERS = stdafx.h statistics.h specialfunctions.h solvers.h optimization.h linalg.h kernels_sse2.h kernels_fma.h kernels_avx2.h interpolation.h integration.h fasttransforms.h diffequations.h dataanalysis.h ap.h alglibmisc.h alglibinternal.h utils/interactions.h utils/potentials.h routines/field_gradients.h
 
 .PHONY: all clean
 
@@ -67,25 +67,26 @@ DEPFILES = $(OBJS:.o=.d)
 ### TEST
 ################################
 
-SRCDIR = src
-TESTDIR = test
-BINDIR = bin
-BUILDDIR = build
 TESTDIR = tests
+BINDIR = bin
 
-# Test sources
 TEST_SRCS = $(wildcard $(TESTDIR)/*.cpp)
 TEST_OBJS = $(TEST_SRCS:.cpp=.o)
 TEST_TARGET = $(BINDIR)/tests.exe
-TEST_INCLUDES = -I.. -I./utils
-TEST_LIB_OBJS = $(filter-out mpDPFTmain.o,$(OBJS))
 
-# Compile each test .cpp → .o
+# Exclude the production main and any test objects from the library objects
+TEST_LIB_OBJS = $(filter-out mpDPFTmain.o tests/%.o,$(OBJS))
+
+# Test objects depend on their source and automatically generated dependencies
 $(TESTDIR)/%.o: $(TESTDIR)/%.cpp
 	$(CC) $(TEST_INCLUDES) -MMD -MP -c $< -o $@
 
+TEST_INCLUDES = -I. -I./utils -I./routines
+
 # Link test executable
-$(TEST_TARGET): $(OBJS) $(TEST_OBJS)
+$(TEST_TARGET): $(TEST_LIB_OBJS) $(TEST_OBJS)
+	@mkdir -p $(BINDIR)
+	@echo "Linking tests..."
 	$(CC) $(TEST_OBJS) $(TEST_LIB_OBJS) -o $@ $(LDFLAGS)
 
 # Run tests
@@ -93,7 +94,7 @@ $(TEST_TARGET): $(OBJS) $(TEST_OBJS)
 test: $(TEST_TARGET)
 	@echo "Running tests..."
 	@./$(TEST_TARGET)
-
+	
 # Clean
 .PHONY: clean
 clean:
