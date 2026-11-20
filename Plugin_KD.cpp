@@ -723,6 +723,7 @@ double fcontour(double u, void *params){
     //printf("A: %f, B: %f, u: %.12f, val: %.12f \n", A, B, u, val);
     //printf("v: %.12f, dvdu: %.12f, val1: %.12f, val2: %.12f \n", v, dvdu_term, val1, val2);
     //}
+    if(std::isnan(val) || std::isinf(val)) return 0;
 
     return val;
 }
@@ -965,13 +966,13 @@ double KD_contour(int D, double A, double B, KDintegrationParams &KDip){
             gsl_integration_workspace *workspace3 = gsl_integration_workspace_alloc(IntegrationArraySize);
             gsl_integration_workspace *workspace4 = gsl_integration_workspace_alloc(IntegrationArraySize);
 
-            int status2 = gsl_integration_qags(&F, 1e-4, 1., 1e-5, 1e-4, IntegrationArraySize, workspace2, &resultp1, &error); 
+            int status2 = gsl_integration_qags(&F, 1.e-4, 1., 1e-5, 1e-4, IntegrationArraySize, workspace2, &resultp1, &error); 
             int status3 = gsl_integration_qags(&F, 1., 2., 1e-5, 1e-4, IntegrationArraySize, workspace3, &resultp2, &error); 
             int status4 = gsl_integration_qags(&F, 2., 3., 1e-5, 1e-4, IntegrationArraySize, workspace4, &resultp3, &error); 
 
             result = resultp1 + resultp2 + resultp3;
-            //if (status2 != GSL_SUCCESS || status3 != GSL_SUCCESS || status4 != GSL_SUCCESS)
-            //    printf("New result WITH error @ A = %f B = %f: %f, %s, %s, %s\n", A, B, result, gsl_strerror(status2), gsl_strerror(status3), gsl_strerror(status4));
+            if (status2 != GSL_SUCCESS || status3 != GSL_SUCCESS || status4 != GSL_SUCCESS)
+                printf("New result WITH error @ A = %f B = %f: %f, %s, %s, %s\n", A, B, result, gsl_strerror(status2), gsl_strerror(status3), gsl_strerror(status4));
             //else
             //    printf("New result, NO error: %f\n", result);
 

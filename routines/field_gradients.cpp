@@ -364,6 +364,36 @@ static inline void deriv6_line(const vector<double>& F, int n, double a, bool pe
     }
 }
 
+void laplacian3d(const vector<double>& field, vector<double>& out,
+                        int n, double a, bool periodic)
+{
+    std::fill(out.begin(), out.end(), 0.);
+    for (int direction = 0; direction < 3; direction++) {
+        #pragma omp parallel for schedule(static)
+        for (int i = 0; i < n; i++) {
+            vector<double> F(n), D1(n), D2(n);
+            for (int j = 0; j < n; j++) {
+                for (int k = 0; k < n; k++) {
+                    int index;
+                    if      (direction == 2) index = i*n*n + j*n + k;
+                    else if (direction == 1) index = i*n*n + k*n + j;
+                    else                     index = k*n*n + j*n + i;
+                    F[k] = field[index];
+                }
+                deriv6_line(F, n, a, periodic, D1, D2);
+
+                for (int k = 0; k < n; k++) {
+                    int index;
+                    if      (direction == 2) index = i*n*n + j*n + k;
+                    else if (direction == 1) index = i*n*n + k*n + j;
+                    else                     index = k*n*n + j*n + i;
+                    out[index] += D2[k];      // each (i,j,k) in a given direction is written by exactly one thread
+                }
+            }
+        }
+    }
+}
+
 void DelSqrtField(vector<double> &InputField, int s, int method, datastruct &data){
     int n = data.EdgeLength;
 	double a = data.Lattice[1]-data.Lattice[0], twoa = 2.*a, twelvea = 12.*a;

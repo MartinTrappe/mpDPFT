@@ -32,7 +32,7 @@ unset surface
 set style data pm3d
 set xrange [-3:3] noreverse nowriteback
 set yrange [-3:3] noreverse nowriteback
-set cbrange [-2.4254:6.4385] noreverse nowriteback
+set cbrange [-0.00391557:0.125079] noreverse nowriteback
 set pm3d implicit
 set palette defined ( 0 "black", 0.05 "blue", 0.3 "cyan", 0.45 "green", 0.6 "yellow", 0.8 "orange", 1 "red" )
 splot 'mpDPFT_ContourData.dat' using 1:2:4 with pm3d notitle
@@ -83,8 +83,8 @@ set title 'Den0 along (-3,0)\$\to\$(3,0)'
 set mxtics 5
 set mytics 5
 set grid xtics ytics mxtics mytics
-set yrange [-2.425403:6.4385]
-mu(x)=23.386832
+set yrange [-0.003916:0.125079]
+mu(x)=1.285730
 plot 'mpDPFT_CutData.dat' using 1:2 with lines ls 1 title 'Den0'
 EOF
 cat tmp_split.eps \
@@ -135,7 +135,7 @@ unset surface
 set style data pm3d
 set xrange [-3:3] noreverse nowriteback
 set yrange [-3:3] noreverse nowriteback
-set cbrange [2.63251e-33:7.425] noreverse nowriteback
+set cbrange [8.32002e-33:7.425] noreverse nowriteback
 set pm3d implicit
 set palette defined ( 0 "black", 0.05 "blue", 0.3 "cyan", 0.45 "green", 0.6 "yellow", 0.8 "orange", 1 "red" )
 splot 'mpDPFT_ContourData.dat' using 1:2:5 with pm3d notitle
@@ -186,8 +186,8 @@ set title 'Env+V0 along (-3,0)\$\to\$(3,0)'
 set mxtics 5
 set mytics 5
 set grid xtics ytics mxtics mytics
-set yrange [-7.321247:150.203]
-mu(x)=23.386832
+set yrange [-0.249329:6.08728]
+mu(x)=1.285730
 plot 'mpDPFT_CutData.dat' using 1:3 with lines ls 3 title 'Env0', mu(x) ls 2 title '\$\mu\$', 'mpDPFT_CutData.dat' using 1:4 with lines ls 7 title 'V0' 
 EOF
 cat tmp_split.eps \
@@ -238,7 +238,7 @@ unset surface
 set style data pm3d
 set xrange [-3:3] noreverse nowriteback
 set yrange [-3:3] noreverse nowriteback
-set cbrange [-11.3242:691.599] noreverse nowriteback
+set cbrange [-0.249329:28.255] noreverse nowriteback
 set pm3d implicit
 set palette defined ( 0 "black", 0.05 "blue", 0.3 "cyan", 0.45 "green", 0.6 "yellow", 0.8 "orange", 1 "red" )
 splot 'mpDPFT_ContourData.dat' using 1:2:6 with pm3d notitle
@@ -289,8 +289,8 @@ set title 'LogPlotDen0 along (-3,0)\$\to\$(3,0)'
 set logscale y
 set format y "%e"
 set samples 1000
-set yrange [1e-16:6.4385]
-mu(x)=23.386832
+set yrange [1e-16:0.125079]
+mu(x)=1.285730
 plot 'mpDPFT_CutData.dat' using 1:2 with lines ls 1 title 'Den0'
 EOF
 cat tmp_split.eps \
@@ -339,7 +339,7 @@ set title 'Overview 3DcolumnDensity'
 set mxtics 5
 set mytics 5
 set grid xtics ytics mxtics mytics
-set yrange [-3.875820:11.953026]
+set yrange [-0.007901:0.269811]
 plot 'mpDPFT_CutData.dat' using 5:6 with lines ls 1 title 'Den0'
 EOF
 cat tmp_split.eps \
@@ -388,7 +388,7 @@ set title 'ScaledDen'
 set mxtics 5
 set mytics 5
 set grid xtics ytics mxtics mytics
-set yrange [-13.465230:8.89348]
+set yrange [-0.018358:0.0806928]
 plot 'mpDPFT_CutData.dat' using (\$1>=0 ? \$1 : 1/0):(\$1>=0 ? \$1*\$1*\$2 : 1/0) with lines ls 1 notitle
 EOF
 cat tmp_split.eps \

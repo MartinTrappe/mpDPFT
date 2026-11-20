@@ -218,7 +218,7 @@ void GetData(taskstruct &task, datastruct &data){
 		while(!data.ExitSCloop){
 			StoreCurrentIteration(data);
 			UpdateV(data); //COUTalongX("V[0]",data.V[0],data);
-			AdmixPotentials(data);
+			//AdmixPotentials(data);
 			PreparationsForSCdensity(data);
 			GetDensities(task,data);
 			//ImposeNoise(2,data);
@@ -715,7 +715,7 @@ void GetInputParameters(taskstruct &task, datastruct &data){
     data.FLAGS.mos = 1;
 
   for(int i=0;i<data.Interactions.size();i++) if(data.Interactions[i]<0) data.FLAGS.LIBXC = 1;
-  if(data.DensityExpression==3 || data.DensityExpression==5 || data.DensityExpression==6 || data.DensityExpression==9 || IntegerElementQ(8,data.Interactions) || IntegerElementQ(19,data.Interactions) || IntegerElementQ(20,data.Interactions) || data.Mixer[0]>0. || IntegerElementQ(3,data.regularize) || data.FLAGS.LIBXC || data.DelFieldMethod==4 || data.DelFieldMethod==5) data.FLAGS.FFTW = 1; //cout << "data.FLAGS.FFTW " << data.FLAGS.FFTW << endl;
+  if(data.DensityExpression==3 || data.DensityExpression==5 || data.DensityExpression==6 || data.DensityExpression==9 || IntegerElementQ(8,data.Interactions) || IntegerElementQ(19,data.Interactions) || IntegerElementQ(20,data.Interactions) || data.Mixer[0]>0. || IntegerElementQ(3,data.regularize) || data.FLAGS.LIBXC || data.DelFieldMethod==4 || data.DelFieldMethod==5 || data.Interactions[0]==105) data.FLAGS.FFTW = 1; //cout << "data.FLAGS.FFTW " << data.FLAGS.FFTW << endl;
   if(task.Type>=4 && task.Type<=7) data.FLAGS.RefData = 1;
   if(data.DensityExpression==5 || data.DensityExpression==11) data.FLAGS.CurlyA = 1;
   if(data.DensityExpression==5 || data.DensityExpression==8) data.FLAGS.PolyLogs = 1;
@@ -2352,7 +2352,8 @@ void getVint(int InteractionType, int ss, datastruct &data){
 	else if(InteractionType==102) MomentumContactInteractionFiniteT(ss,data);//harmonic interaction, single species, spin-1/2, unpolarized
   else if(InteractionType==103) ContactMomentumInteractionTwoBody(ss, data);
   else if(InteractionType==104) MomentumCoulombInteraction(ss, data);
-  else if (InteractionType=105) MomentumHookeInteraction(ss, data);
+  else if (InteractionType==105) MomentumHookeInteraction(ss, data);
+  else if (InteractionType==106) HookeInteraction(ss, data);
 	else if(data.FLAGS.SCO){//SelfConsistentOptimization method, for data.S==1 and only one InteractionType at a time
 		
 		//set up gradients (derivatives of objective functions)
@@ -4365,12 +4366,43 @@ void Getn7(int s, datastruct &data){
                     }
                 	}
             		isoframe[0] = 0.;
-                	isoframe[1] = sqrt(data.DDIM)*data.frame[1];
-                  data.Den[s][i] = data.degeneracy*Integrate(data.ompThreads, data.method, 1, tmpfield, isoframe);
+                isoframe[1] = sqrt(data.DDIM)*data.frame[1];
+                data.Den[s][i] = data.degeneracy*Integrate(data.ompThreads, data.method, 1, tmpfield, isoframe);
 
-                	//data.Den[s][i] = std::max(0.0, data.degeneracy*Integrate(data.ompThreads, data.method, 1, tmpfield, isoframe)); // CHANGED
-                	//cout << "density[i=" << i << "] = " << data.Den[s][i] << endl;
-          		}
+                //data.Den[s][i] = std::max(0.0, data.degeneracy*Integrate(data.ompThreads, data.method, 1, tmpfield, isoframe)); // CHANGED
+                if (std::isnan(data.Den[s][i])){
+               		vector<double> tmpfield2(data.HDI.size(),0.);
+               		for(int j = 0; j < data.HDI.size(); j++){//fill integrand of g*\int_0^\infty(dr')
+               			double rp = Norm(data.VecAt[data.HDI[j]]);
+               			if(ABS(rp-r)<MP) tmpfield2[j] = 0.;// 4.*PI*rp*rp*GetID(tauThreshold,s,i,r,data.HDI[j],rp,data);//wrong//ToDo
+               			else{//CASE rp!=r
+                   		  if(data.DIM==3){//CASE D==1 or D==3
+                    			double p2 = (rp+r)*(rp+r);
+                    			double m2 = (rp-r)*(rp-r);
+                    			double alpha = 8.*(data.muVec[s] - (data.V[s][i] + 2.*data.V[s][data.HDI[j]])/3.)/data.U;
+                    			double beta = 4.*pow(data.GradSquared[s][data.HDI[j]]/(3.*data.U*data.U), 1./3.);
+                    			double Aplus = p2*alpha;
+                    			double Aminus = m2*alpha;
+                    			double Bplus = p2*beta;
+                    			double Bminus = m2*beta;
+                    			if(r<MP){//CASE r==0
+                       				tmpfield2[j] = KD(3, Aplus, Bplus, ABSERR, data.InternalAcc, KDip)/(16.*PI*PI*POW(rp,4));
+                    			}
+                    			else{//CASE r>0
+                      				if(rp<MP){//CASE rp==0
+	                   					tmpfield2[j] = 0.;
+    	               				}
+                        			else{//CASE rp>0
+                          				tmpfield2[j] = rp/(r*32.*PI*PI) * (KD(2, Aminus, Bminus, ABSERR, data.InternalAcc, KDip)/(m2*m2) - KD(2, Aplus, Bplus, ABSERR, data.InternalAcc, KDip)/(p2*p2));
+                        			}
+                      		}
+                          printf("%d %f %f %f %f %f\n", j, Aplus, Aminus, Bplus, Bminus, tmpfield2[j]);
+
+                        }
+                    }
+                	}
+                }
+              }
             }
 
 
@@ -5111,7 +5143,7 @@ void AdmixPotentials(datastruct &data){//omp-parallelized - careful about perfor
     MultiplyField(data,data.V[s], data.DIM, data.EdgeLength, data.thetaVec[s]);
     AddField(data,data.V[s], data.OldV[s], data.DIM, data.EdgeLength);
     //restore OldV
-    MultiplyField(data,data.OldV[s], data.DIM, data.EdgeLength, 1./(1.-0.2*data.thetaVec[s]));
+    MultiplyField(data,data.OldV[s], data.DIM, data.EdgeLength, 1./(1.-data.thetaVec[s]));
   }
 }
 
@@ -6096,7 +6128,13 @@ void ExpandSymmetry(int ExpandDensityQ, vector<double> &Field, datastruct &data)
 		}
 		real_1d_array x,f; x.setcontent(X.size(), &(X[0])); f.setcontent(F.size(), &(F[0]));
 		//spline1dbuildlinear(x, f, SPLINE);
-		spline1dbuildcubic(x, f, SPLINE);
+		try {
+        spline1dbuildcubic(x, f, SPLINE);
+    } catch (alglib::ap_error &e) {
+        printf("ALGLIB: %s\n", e.msg.c_str());
+        for (int k = 0; k < (int)f.length(); k++) printf("k=%d x=%.10g f=%.10g\n", k, x[k], f[k]);
+        throw;
+    }
 		#pragma omp parallel for schedule(dynamic) if(data.ompThreads>1)
 		for(int i=0;i<data.GridSize;i++) Field[i] = spline1dcalc(SPLINE,Norm(data.VecAt[i]));
 	}
@@ -7973,14 +8011,14 @@ void GetStridelattice(datastruct &data){
 void fftParallel(int sign, datastruct &data){//perform fft on data.ComplexField //omp-parallelized - careful about performance when called from within omp loop!!!
 
   //ToDo: 1D
-  
+
   //monitor box boundaries of computational space:
   if(data.MONITOR) if(monitorBox(data.DIM, data)){
     data.warningCount++; 
     if(sign==FFTW_FORWARD) PRINT("fftParallel: Warning!!! r-space ComplexField before FFT is leaking! ---> enlarge spatial box",data);
     else PRINT("fftParallel: Warning!!! k-space ComplexField before invFFT is leaking! ---> increase spatial resolution",data);
   }
-  
+
   int s = data.steps, s2=s*s, EL = data.EdgeLength, EL2 = EL*EL;
   double L = data.edge, x0 = -L/2., Deltax=L/(double)s, k0 = -PI/Deltax, Deltak=2.*PI/L, argPrefactor;
   if(sign==FFTW_FORWARD) argPrefactor = PI; else argPrefactor = x0*Deltak;
@@ -8016,13 +8054,12 @@ void fftParallel(int sign, datastruct &data){//perform fft on data.ComplexField 
       }
     }
   }
-  
   //double test0 = 0., test1 = 0.; for(int i=0;i<data.ComplexField.size();i++){ test0 += ABS(data.inFFTW[i][0]); test1 += ABS(data.inFFTW[i][1]); } cout << "fftParallel before fft: " << test0 << " " << test1 << endl;
 
   //execute FFT plan
   if(sign==FFTW_FORWARD) fftw_execute(data.FFTWPLANFORWARDPARALLEL);
   else fftw_execute(data.FFTWPLANBACKWARDPARALLEL);
-  
+
   //test0 = 0., test1 = 0.; for(int i=0;i<data.ComplexField.size();i++){ test0 += ABS(data.outFFTW[i][0]); test1 += ABS(data.outFFTW[i][1]); } cout << "fftParallel after fft: " << test0 << " " << test1 << endl;
   
   double factor, constant1, argPrefactor2;
@@ -8060,7 +8097,7 @@ void fftParallel(int sign, datastruct &data){//perform fft on data.ComplexField 
       }
     }
   }
-  
+
   //test0 = 0., test1 = 0.; for(int i=0;i<data.ComplexField.size();i++){ test0 += ABS(data.ComplexField[i][0]); test1 += ABS(data.ComplexField[i][1]); } cout << "fftParallel after normalization: " << test0 << " " << test1 << endl; 
 
   if(data.DIM==1){
@@ -8122,7 +8159,7 @@ void fftParallel(int sign, datastruct &data){//perform fft on data.ComplexField 
       }
     }    
   }
-  
+
   //test0 = 0., test1 = 0.; for(int i=0;i<data.ComplexField.size();i++){ test0 += data.ComplexField[i][0]; test1 += data.ComplexField[i][1]; } cout << "fftParallel after completion: " << test0 << " " << test1 << endl;
 
   //monitor box boundaries of computational space:
