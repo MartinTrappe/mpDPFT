@@ -7,6 +7,7 @@ by Tri
 #include "Plugin_KD.h"
 #include "mpDPFT.h"
 #include <cstdio>
+#include <complex>
 #include <cmath>
 #include <iostream>
 #include <fstream>
@@ -305,24 +306,25 @@ void Gets1s2(double phi, double s0, double A, double Bcube, double thirdBcube, d
   }  
 }
 
+
 double KD_Contour(int D, double A, double B, KDintegrationParams &KDip){
     //KDip.IntegrationArraySize = 10000; CHANGE
     //KDip.minB = 0.01; CHANGE
     if(A > 0 && B > 0 && abs(A)>(1.e4*abs(B)) && abs(B) > 1.e-4){
         double PI = std::numbers::pi; 
         double nu1 = sqrt(A) + pow(B, 3.) / (24.*pow(A, 3./2.)) - PI/4. - PI*D/2.;
-        double bracket = 1 + D*D/(8*A)*(5./2.-D*D);
-        double curly = bracket*cos(nu1) - D*D/(2*sqrt(A))*sin(nu1);
-        return sqrt(2/PI) * pow(A, D/2. - 1./4.) * curly;
+        double bracket = 1. + D*D/(8.*A)*(5./2.-D*D);
+        double curly = bracket*cos(nu1) - D*D/(2.*sqrt(A))*sin(nu1);
+        return sqrt(2./PI) * pow(A, D/2. - 1./4.) * curly;
     } else if (A < 0 && B > 0 && abs(A)>(1.e4*abs(B)) && abs(B) > 1.e-4){
         double PI = std::numbers::pi; 
-        double nu2 = pow(B, 3./2.)/(4*sqrt(-A)) -2./3. * pow(-A/B, 3./2.) - PI/4. - PI*D/2.;
-        double curly = (1 - pow(B, 3.)/(16.*A*A)) * cos(nu2) - (pow(B, 3./2.)) / (16*A*A) * D*D * sin(nu2);
-        return 1/sqrt(PI) * (pow(B, 3.*D/2. + 3./4.)) / (pow(2., D)*pow(-A, D/2+3./4.));
+        double nu2 = pow(B, 3./2.)/(4.*sqrt(-A)) -2./3. * pow(-A/B, 3./2.) - PI/4. - PI*D/2.;
+        double curly = (1. - pow(B, 3.)/(16.*A*A)) * cos(nu2) - (pow(B, 3./2.)) / (16.*A*A) * D*D * sin(nu2);
+        return 1./sqrt(PI) * (pow(B, 3.*D/2. + 3./4.)) / (pow(2., D)*pow(-A, D/2.+3./4.));
     } else if (abs(B) > 1.e4*abs(A) && abs(A)>1.e-4){
         double PI = std::numbers::pi; 
         double nu3 = A / (sqrt(2.)*pow(B, 3./4.)) + sqrt(2.)/3. * pow(B, 3./4.) - PI*D/2. - PI/4. ;
-        double curly = cos(nu3) - D*(D+3)/(2*sqrt(2)*pow(B, 3./4.)) * sin(nu3);
+        double curly = cos(nu3) - D*(D+3.)/(2.*sqrt(2.)*pow(B, 3./4.)) * sin(nu3);
         return sqrt(2./PI)*pow(B, 3.*D/4. - 3./8.) / pow(2., D/2.+1./4.) * curly;
     }
     return KD_contour(D, A, B, KDip);
@@ -686,7 +688,7 @@ double fcontour(double u, void *params){
 
     // Calculate dv / du term
     double dvdu_term;
-    if (u==1 || (is_close(u, v+1, 1e-12))/* && (0.9 <= u <= 1.1))*/ ){
+    if (u==1 || (is_close(u, v+1, 1.e-12))/* && (0.9 <= u <= 1.1))*/ ){
         dvdu_term = 1.;
     //} else if(u>0.98 && u <1.02){
     //    dvdu_term = ( tov(1.001, params)-tov(0.999, params) ) / (1.001-0.999);
@@ -724,7 +726,6 @@ double fcontour(double u, void *params){
     //printf("v: %.12f, dvdu: %.12f, val1: %.12f, val2: %.12f \n", v, dvdu_term, val1, val2);
     //}
     if(std::isnan(val) || std::isinf(val)) return 0;
-
     return val;
 }
 
@@ -958,7 +959,7 @@ double KD_contour(int D, double A, double B, KDintegrationParams &KDip){
 
         gsl_integration_workspace *workspace = gsl_integration_workspace_alloc(IntegrationArraySize);
         gsl_set_error_handler_off();
-        int status = gsl_integration_qags(&F, 1.e-4, intervalend, 1e-6, 1e-4, IntegrationArraySize, workspace, &result, &error);
+        int status = gsl_integration_qags(&F, 1.e-12, intervalend, 1e-6, 1e-4, IntegrationArraySize, workspace, &result, &error);
         if (status != GSL_SUCCESS){
             double resultp1, resultp2, resultp3;
             //printf("KD_contour: Error in integration: %s\n A = %f B = %f -> result %f\n", gsl_strerror(status),A,B, result);

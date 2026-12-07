@@ -1587,7 +1587,7 @@ void GetEnv(int s,datastruct &data){//omp-parallelized - careful about performan
     }
   }
 
-  else if(data.Environments[s]==171){//H Effective ooke atom in 3D momentum space
+  else if(data.Environments[s]==171){//H Effective Hooke atom in 3D momentum space
     cout << "Preparing effective Hooke Atom" << endl;
     Hooke_momentum_effective(s, data);
   }  
@@ -4182,7 +4182,6 @@ double GetID(const double tauThreshold, const int s, const int i, const double r
             double ai = tau*tau*gsl_sf_airy_Ai(sigma,GSL_PREC_DOUBLE);
             double aip = tau*gsl_sf_airy_Ai_deriv(sigma,GSL_PREC_DOUBLE);
           	if(data.DIM==1) res = nu*A-aip;
-          	else if(data.DIM==2) res = nu*nu*A-nu*aip-ai;
           	else if(data.DIM==3) res = nu*nu*nu*A-nu*nu*aip-nu*ai;
             return prefactor*res;
 
@@ -4280,7 +4279,7 @@ void Getn7(int s, datastruct &data){
 	KDparameters.distinguishabilityThreshold = 1.0e-14;
 	KDparameters.printQ = 0;
 	KDparameters.CompareKD = true;
-  KDip.contourQ = true;
+  KDip.contourQ = false;
 	//data.Print = 1;
     double tauThreshold = 1.0e-10;
 	//END USER INPUT
@@ -4362,12 +4361,18 @@ void Getn7(int s, datastruct &data){
                           				tmpfield[j] = rp/(r*32.*PI*PI) * (KD(2, Aminus, Bminus, ABSERR, data.InternalAcc, KDip)/(m2*m2) - KD(2, Aplus, Bplus, ABSERR, data.InternalAcc, KDip)/(p2*p2));
                         			}
                       		}
+                          //if(k==44 && j==43){
+                          //  printf("%d %f %f %f %f %f %f\n", j, Aplus, Aminus, Bplus, Bminus, KD(2, Aminus, Bminus, ABSERR, data.InternalAcc, KDip), KD(2, Aplus, Bplus, ABSERR, data.InternalAcc, KDip));
+                          //  printf("%d %f %f %f %f %f \n", j, tmpfield[j], m2, p2, r, rp);
+                          //}
+
                         }
                     }
                 	}
             		isoframe[0] = 0.;
                 isoframe[1] = sqrt(data.DDIM)*data.frame[1];
                 data.Den[s][i] = data.degeneracy*Integrate(data.ompThreads, data.method, 1, tmpfield, isoframe);
+                //printf("Density is %d %f\n", k, data.Den[0][i]);
 
                 //data.Den[s][i] = std::max(0.0, data.degeneracy*Integrate(data.ompThreads, data.method, 1, tmpfield, isoframe)); // CHANGED
                 if (std::isnan(data.Den[s][i])){
@@ -4396,7 +4401,7 @@ void Getn7(int s, datastruct &data){
                           				tmpfield2[j] = rp/(r*32.*PI*PI) * (KD(2, Aminus, Bminus, ABSERR, data.InternalAcc, KDip)/(m2*m2) - KD(2, Aplus, Bplus, ABSERR, data.InternalAcc, KDip)/(p2*p2));
                         			}
                       		}
-                          printf("%d %f %f %f %f %f\n", j, Aplus, Aminus, Bplus, Bminus, tmpfield2[j]);
+                          //printf("%d %f %f %f %f %f\n", j, Aplus, Aminus, Bplus, Bminus, tmpfield2[j]);
 
                         }
                     }
@@ -6630,6 +6635,7 @@ void LoadV(datastruct &data, taskstruct &task){
 
   //interpolate V
   int n = (int)(pow((double)InputSize,1./data.DDIM)+0.5), EL = data.EdgeLength;
+  cout << n << endl;
   for(int s=0;s<data.S;s++){
     if(data.DIM==1){
       real_1d_array x,f; vector<double> X(n),F(n); spline1dinterpolant spline;
@@ -6650,10 +6656,13 @@ void LoadV(datastruct &data, taskstruct &task){
     }
     else if(data.DIM==3){
       real_1d_array x,y,z,f; vector<double> X(n), Y(n), Z(n), F(n*n*n);; for(int i=0;i<n;i++){ X[i] = ImportField[i*n*n][0]; Y[i] = ImportField[i*n][1]; Z[i] = ImportField[i][2]; }
+      cout << "arrays done" << endl;
       #pragma omp parallel for schedule(dynamic) if(data.ompThreads>1)
       for(int i=0;i<n;i++) for(int j=0;j<n;j++) for(int k=0;k<n;k++) F[k*n*n+j*n+i] = ImportField[i*n*n+j*n+k][data.DIM+s];//rearrange ImportField for ALGLIB interpolation
+      cout <<"rearranged" <<endl;
       spline3dinterpolant spline; x.setcontent(n, &(X[0])); y.setcontent(n, &(Y[0])); z.setcontent(n, &(Z[0])); f.setcontent(n*n*n, &(F[0]));
       spline3dbuildtrilinearv(x, n, y, n, z, n, f, 1, spline); /*cout << "test spline: " << spline3dcalc(spline, 1., 1., 1.) << endl;*/
+      cout << "splines done" << endl;
       #pragma omp parallel for schedule(dynamic) if(data.ompThreads>1)
       for(int i=0;i<EL;i++){
 	for(int j=0;j<EL;j++){
