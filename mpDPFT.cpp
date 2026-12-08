@@ -1412,7 +1412,7 @@ void GetEnv(int s,datastruct &data){//omp-parallelized - careful about performan
   }
   else if(data.Environments[s]==1){//isotropic (r^2)^data.rpow with mpp prefactor
     #pragma omp parallel for schedule(dynamic) if(data.ompThreads>1)
-    for(int i=0;i<data.GridSize;i++) data.Env[s][i] = data.mpp[s]*pow(Norm2(data.VecAt[i]),data.rpow);
+    for(int i=0;i<data.GridSize;i++) data.Env[s][i] = data.mpp[s]*4*pow(Norm2(data.VecAt[i]),data.rpow);
   }
   else if(data.Environments[s]==2){// |x| with mpp prefactor for 2D
     double x, x0 = -0.5*data.edge, deltax = data.edge/((double)data.steps);
@@ -4279,7 +4279,7 @@ void Getn7(int s, datastruct &data){
 	KDparameters.distinguishabilityThreshold = 1.0e-14;
 	KDparameters.printQ = 0;
 	KDparameters.CompareKD = true;
-  KDip.contourQ = false;
+  KDip.contourQ = true;
 	//data.Print = 1;
     double tauThreshold = 1.0e-10;
 	//END USER INPUT

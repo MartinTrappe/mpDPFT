@@ -11,22 +11,22 @@
 
  ***** Input loaded *****
 System 0
-Symmetry 0
+Symmetry 1
 TaskType 0
 TaskParameterCount 0
 TaskHyperBox 0 0
-DIM 1
+DIM 3
 Units 1
 edge 4
-steps 1024
+steps 256
 S 1
 Abundances 1
 RelAcc 1e-05
-InternalAcc 1
+InternalAcc 0.01
 K 0
 Resources
 DensityExpression 11
-mpp 0.5
+mpp 0.5 0.5
 Mpp 1 1 1e-06
 tauVec 1
 tVec 1
@@ -38,16 +38,16 @@ Noise 0
 InterpolVQ 0
 Interactions 0
 incrementalV 1
-muVec 6
+muVec 5.5
 DeltamuModifier -3
 Mixer 0 10 -1
-thetaVec 0.1
+thetaVec 0.3
 SCcriterion 1e-12
 maxSCcount 0
-method 2
+method 1
 DelFieldMethod 2
 MovieQ 1
-Schedule 4
+Schedule 0
 EkinTypes 0
 alpha 0
 beta 4
@@ -56,101 +56,160 @@ gammaH 0
 degeneracy 1
 regularize 0
 RegularizationThreshold 0.375
-Print 1
+Print 2
 
  ***** run auxilliary tasks 1 *****
+StartTimer for SetStreams:
+EndTimer for SetStreams: 0.000014 seconds
+StartTimer for InitializeRandomNumberGenerator:
+EndTimer for InitializeRandomNumberGenerator: 0.000006 seconds
  ***** initialize support, input derivatives, additional and system-specific parameters *****
-InitializeHardCodedParameters: Warning !!! data.Symmetry changed to data.Symmetry==0
+StartTimer for InitializeHardCodedParameters:
+EndTimer for InitializeHardCodedParameters: 4.634731 seconds
+StartTimer for AuxTasks 2 & task parameterization:
  ***** run auxilliary tasks 2 *****
  ***** set up task parameterization *****
+EndTimer for AuxTasks 2 & task parameterization: 0.000005 seconds
  ***** allocate memory and FFT plans *****
+StartTimer for AllocateDensityMemory:
+EndTimer for AllocateDensityMemory: 0.111911 seconds
+StartTimer for SetupMovieStorage:
+EndTimer for SetupMovieStorage: 0.000034 seconds
+EndTimer for InitializeGlobalFFTWplans: 0.000041 seconds
+StartTimer for AllocateTMPmemory:
+EndTimer for AllocateTMPmemory: 2.426317 seconds
  ***** initialize tabulated functions *****
+EndTimer for GetResources: 2.570839 seconds
+StartTimer for LoadReferenceDensity:
+EndTimer for LoadReferenceDensity: 0.000007 seconds
+StartTimer for GetSpecialFunctions:
+EndTimer for GetSpecialFunctions: 0.019868 seconds
  ***** initialize potentials ****
  ***** test ground *****
  ***** run auxilliary tasks 3 ****
  ***** initialize densities ****
-Getn7 FreeRAM = 1.1116573e+10
-    Start with muVec = 6  -> TmpAbundances = 2.939968869931475  [Abundances = 1 ]
-Getn7 FreeRAM = 1.1115368e+10
-   Find muVecMIN[s=0]: 5.701277589792817  -> TmpAbundances = 2.79826539759713  [Abundances = 1 ] 
-Getn7 FreeRAM = 1.1113968e+10
-   Find muVecMIN[s=0]: 4.89481143691582  -> TmpAbundances = 2.405719665144598  [Abundances = 1 ] 
-Getn7 FreeRAM = 1.1106783e+10
-   Find muVecMIN[s=0]: 3.685112207600324  -> TmpAbundances = 1.787659908916994  [Abundances = 1 ] 
-Getn7 FreeRAM = 1.1107492e+10
-   Find muVecMIN[s=0]: 2.07217990184633  -> TmpAbundances = 1.033892909679158  [Abundances = 1 ] 
-Getn7 FreeRAM = 1.1106677e+10
-   Find muVecMIN[s=0]: 0.05601451965383752  -> TmpAbundances = -0.02114374463266698  [Abundances = 1 ] 
-   [mu-ranges found] muVecMIN = 0.05601451965383752 
-                     muVecMAX = 2.07217990184633 
-Getn7 FreeRAM = 1.1107164e+10
- Bisectional search for muVec[s=0]: 1.064097210750084  -> TmpAbundances = 0.5126820350232627  [Abundances = 1 ]
-Getn7 FreeRAM = 1.1105309e+10
- Bisectional search for muVec[s=0]: 1.568138556298207  -> TmpAbundances = 0.7893142485456911  [Abundances = 1 ]
-Getn7 FreeRAM = 1.1109335e+10
- Bisectional search for muVec[s=0]: 1.820159229072269  -> TmpAbundances = 0.9134913659021  [Abundances = 1 ]
-Getn7 FreeRAM = 1.1108827e+10
- Bisectional search for muVec[s=0]: 1.946169565459299  -> TmpAbundances = 0.9748585531426511  [Abundances = 1 ]
-Getn7 FreeRAM = 1.1109921e+10
- Bisectional search for muVec[s=0]: 2.009174733652815  -> TmpAbundances = 1.004561365905975  [Abundances = 1 ]
-Getn7 FreeRAM = 1.1102781e+10
- Bisectional search for muVec[s=0]: 1.977672149556057  -> TmpAbundances = 0.989782404560195  [Abundances = 1 ]
-Getn7 FreeRAM = 1.1102573e+10
- Bisectional search for muVec[s=0]: 1.993423441604436  -> TmpAbundances = 0.9972057483307594  [Abundances = 1 ]
-Getn7 FreeRAM = 1.1102749e+10
- Bisectional search for muVec[s=0]: 2.001299087628625  -> TmpAbundances = 1.000876358067289  [Abundances = 1 ]
-Getn7 FreeRAM = 1.1103089e+10
- Bisectional search for muVec[s=0]: 1.997361264616531  -> TmpAbundances = 0.999033291542394  [Abundances = 1 ]
-Getn7 FreeRAM = 1.1105018e+10
- Bisectional search for muVec[s=0]: 1.999330176122578  -> TmpAbundances = 0.9999690520250023  [Abundances = 1 ]
-Getn7 FreeRAM = 1.1105018e+10
- Bisectional search for muVec[s=0]: 2.000314631875602  -> TmpAbundances = 1.000423425236343  [Abundances = 1 ]
-Getn7 FreeRAM = 1.1106349e+10
- Bisectional search for muVec[s=0]: 1.99982240399909  -> TmpAbundances = 1.000197662751463  [Abundances = 1 ]
-Getn7 FreeRAM = 1.1106836e+10
- Bisectional search for muVec[s=0]: 1.999576290060834  -> TmpAbundances = 1.000081945020574  [Abundances = 1 ]
-Getn7 FreeRAM = 1.1107672e+10
- Bisectional search for muVec[s=0]: 1.999453233091706  -> TmpAbundances = 1.000025499142772  [Abundances = 1 ]
-Getn7 FreeRAM = 1.1106599e+10
- Bisectional search for muVec[s=0]: 1.999391704607142  -> TmpAbundances = 0.9999972757388516  [Abundances = 1 ]
+StartTimer for GetDensity:
+Getn7 FreeRAM = 6.2193664e+08
+EndTimer for GetDensity: 3.433256 seconds
+StartTimer for EnforceConstraints:
+    Start with muVec = 5.5  -> TmpAbundances = 3.030887248621934  [Abundances = 1 ]
+StartTimer for GetDensity:
+Getn7 FreeRAM = 7.3442918e+08
+EndTimer for GetDensity: 2.861096 seconds
+   Find muVecMIN[s=0]: 5.226171123976748  -> TmpAbundances = 2.569765866953963  [Abundances = 1 ] 
+StartTimer for GetDensity:
+Getn7 FreeRAM = 8.077271e+08
+EndTimer for GetDensity: 3.056711 seconds
+   Find muVecMIN[s=0]: 4.486910483839501  -> TmpAbundances = 1.556281343780441  [Abundances = 1 ] 
+StartTimer for GetDensity:
+Getn7 FreeRAM = 8.5215642e+08
+EndTimer for GetDensity: 3.044989 seconds
+   Find muVecMIN[s=0]: 3.37801952363363  -> TmpAbundances = 0.5820327148686288  [Abundances = 1 ] 
+   [mu-ranges found] muVecMIN = 3.37801952363363 
+                     muVecMAX = 4.486910483839501 
+StartTimer for GetDensity:
+Getn7 FreeRAM = 8.847319e+08
+EndTimer for GetDensity: 3.051601 seconds
+ Bisectional search for muVec[s=0]: 3.932465003736565  -> TmpAbundances = 0.9965043203537124  [Abundances = 1 ]
+StartTimer for GetDensity:
+Getn7 FreeRAM = 9.1109786e+08
+EndTimer for GetDensity: 3.102666 seconds
+ Bisectional search for muVec[s=0]: 4.209687743788033  -> TmpAbundances = 1.25656730367117  [Abundances = 1 ]
+StartTimer for GetDensity:
+Getn7 FreeRAM = 9.234473e+08
+EndTimer for GetDensity: 3.039996 seconds
+ Bisectional search for muVec[s=0]: 4.071076373762299  -> TmpAbundances = 1.121847824003235  [Abundances = 1 ]
+StartTimer for GetDensity:
+Getn7 FreeRAM = 9.3005005e+08
+EndTimer for GetDensity: 2.816959 seconds
+ Bisectional search for muVec[s=0]: 4.001770688749432  -> TmpAbundances = 1.058009358645971  [Abundances = 1 ]
+StartTimer for GetDensity:
+Getn7 FreeRAM = 9.3065626e+08
+EndTimer for GetDensity: 2.972057 seconds
+ Bisectional search for muVec[s=0]: 3.967117846242999  -> TmpAbundances = 1.027052810205726  [Abundances = 1 ]
+StartTimer for GetDensity:
+Getn7 FreeRAM = 9.3015654e+08
+EndTimer for GetDensity: 3.101045 seconds
+ Bisectional search for muVec[s=0]: 3.949791424989782  -> TmpAbundances = 1.011696361428582  [Abundances = 1 ]
+StartTimer for GetDensity:
+Getn7 FreeRAM = 9.3083648e+08
+EndTimer for GetDensity: 3.097214 seconds
+ Bisectional search for muVec[s=0]: 3.941128214363174  -> TmpAbundances = 1.004081243862256  [Abundances = 1 ]
+StartTimer for GetDensity:
+Getn7 FreeRAM = 9.2634726e+08
+EndTimer for GetDensity: 3.097908 seconds
+ Bisectional search for muVec[s=0]: 3.93679660904987  -> TmpAbundances = 1.000287647727301  [Abundances = 1 ]
+StartTimer for GetDensity:
+Getn7 FreeRAM = 9.2735488e+08
+EndTimer for GetDensity: 2.840868 seconds
+ Bisectional search for muVec[s=0]: 3.934630806393218  -> TmpAbundances = 0.9983942961156093  [Abundances = 1 ]
+StartTimer for GetDensity:
+Getn7 FreeRAM = 9.3067674e+08
+EndTimer for GetDensity: 2.705319 seconds
+ Bisectional search for muVec[s=0]: 3.935713707721544  -> TmpAbundances = 0.9993409292987013  [Abundances = 1 ]
+StartTimer for GetDensity:
+Getn7 FreeRAM = 9.3058253e+08
+EndTimer for GetDensity: 3.191937 seconds
+ Bisectional search for muVec[s=0]: 3.936255158385707  -> TmpAbundances = 0.9998141250423613  [Abundances = 1 ]
+StartTimer for GetDensity:
+Getn7 FreeRAM = 9.3171712e+08
+EndTimer for GetDensity: 2.578653 seconds
+ Bisectional search for muVec[s=0]: 3.936525883717789  -> TmpAbundances = 1.000051675083254  [Abundances = 1 ]
+StartTimer for GetDensity:
+Getn7 FreeRAM = 9.3017702e+08
+EndTimer for GetDensity: 2.584056 seconds
+ Bisectional search for muVec[s=0]: 3.936390521051748  -> TmpAbundances = 0.9999327648378575  [Abundances = 1 ]
+StartTimer for GetDensity:
+Getn7 FreeRAM = 9.3002547e+08
+EndTimer for GetDensity: 2.785961 seconds
+ Bisectional search for muVec[s=0]: 3.936458202384769  -> TmpAbundances = 0.9999923694650915  [Abundances = 1 ]
 EnforceConstraints: [Success] DeltamuModifier  = -2.700000
-                             muVecSearchCount  = 19
-                              TmpAbundances    = 0.9999972757388516 
+                             muVecSearchCount  = 16
+                              TmpAbundances    = 0.9999923694650915 
                               TargetAbundances = 1 
-                              Minimal Deltamu  = 6.152848456397741e-05
-                              Previous muVec   = 6 
-                              Final muVec      = 1.999391704607142 
+                              Minimal Deltamu  = 6.768133302070822e-05
+                              Previous muVec   = 5.5 
+                              Final muVec      = 3.936458202384769 
+EndTimer for EnforceConstraints: 2.794050 seconds
 Skip Noise
-InitializePulayMixer: Required (Free) RAM = 3.28e+05 (1.111e+10) bytes
+StartTimer for StoreMovieData:
+EndTimer for StoreMovieData: 0.004955 seconds
+InitializePulayMixer: Required (Free) RAM = 5.432e+09 (9.293e+08) bytes
+InitializePulayMixer: Warning !!! data.Pulay.scope adjusted to 1
+InitializePulayMixer: Warning !!! Pulay mixing deactivated.
 
- ***** Initialization complete;  Timing = 901.000000 *****
+ ***** Initialization complete;  Timing = 63.000000 *****
 
  ***** skip self-consistent loop ****
 
  O U T P U T ...
 
-FreeRAM1 = 1.1107e+10
+StartTimer for ExportData:
+FreeRAM1 = 9.2925e+08
 .......... GetDispersalEnergy to be implemented for this system ..............
-FreeRAM3 = 1.1107e+10
-FreeRAM4 = 1.1107e+10
+FreeRAM3 = 8.3481e+08
+FreeRAM4 = 2.8691e+09
  ***** prepare export ****
  ***** get field stats ****
+ ***** get FieldInterpolations ****
  ***** get CutInterpolations ****
  ***** get consumption ****
-FreeRAM5 = 1.1107e+10
+FreeRAM5 = 2.8678e+09
  ***** export Den ****
-FreeRAM7 = 1.1107e+10
+FreeRAM7 = 2.9618e+09
  ***** export V ****
-FreeRAM8 = 1.1107e+10
-FreeRAM9 = 1.1107e+10
+FreeRAM8 = 2.9691e+09
+ ***** export ContourData ****
+FreeRAM9 = 3.4073e+09
  ***** export CutData ****
  ***** export Triangulation Data ****
-FreeRAM10 = 1.1107e+10
-threads = 12\\**** InputParameters from mpDPFT.input ****\\System 0\\Symmetry 0\\TaskType 0\\TaskParameterCount 0\\TaskHyperBox 0 0\\DIM 1\\Units 1\\edge 4\\steps 1024\\S 1\\Abundances 1\\RelAcc 1e-05\\InternalAcc 1\\K 0\\Resources\\DensityExpression 11\\mpp 0.5\\Mpp 1 1 1e-06\\tauVec 1\\tVec 1\\TVec 1\\Environments 182\\stretchfactor 1\\Wall 0\\Noise 0\\InterpolVQ 0\\Interactions 0\\incrementalV 1\\muVec 6\\DeltamuModifier -3\\Mixer 0 10 -1\\thetaVec 0.1\\SCcriterion 1e-12\\maxSCcount 0\\method 2\\DelFieldMethod 2\\MovieQ 1\\Schedule 4\\EkinTypes 0\\alpha 0\\beta 4\\gamma 0\\gammaH 0\\degeneracy 1\\regularize 0\\RegularizationThreshold 0.375\\Print 1\\\newpage 
-**** HardCodedParameters ****\\Deltax 0.00390625\\k0 -804.248\\U 1\\KD.ExportCleanDensity 100\\KD.UseTriangulation 0\\KD.UpdateTriangulation 1\\KD.IntermediateCleanUp 0\\KD.ReevaluateTriangulation 100\\KD.NumChecks 100\\FocalDensitySteps 1024\\KD.MergerRatioThreshold 0.1\\KD.RemovalFraction 0.6\\KD.RetainSurplusFraction 0.1\\Symmetry 0\\SplineType 1\\InterpolAcc 0.1\\UpdateSymMaskFraction 0.05\\FourierFilterPercentage 50\\MaxIteration 4\\SmearingExtent 0.0234375 = 6*Deltax\\ConvolutionSigma -0.000274658\\ConjugateGradientDescent: ConjGradParam ( epsf,epsg,epsx,diffstep ) = ( 0 0 0 0 )\\rpow 1\\flatEnv 0\\AutomaticTratio 1e-06\\AllElectronPP 2\\AllElectronParam 189.542\\libxcPolarization 1\\OutPrecision 16\\OutCut -2 0 2 0 \\MonitorFlag 0\\\newpage 
-**** FieldStats ****\\DenMin = -0.005207827561739747 \\DenMax = 0.7568341536748803 \\EnvMin = 0 \\EnvMax = 8 \\VMin = 0 \\VMax = 8 \\**** Final Output Variables ****\\FinalAbundances              = 0.9999972757388516 \\TargetAbundances             = 1 \\RelativeAbundances           = 1 \\muVec                        = 1.999391704607142 \\DeltamuModifier              = -2.7\\Linear/Pulay-Mixings         = 0/0\\AuxilliaryEkin[s=0]          = 0.5484659441520526 0 0 0 \\AuxilliaryEint[s=0]          = 0 0 0 0 \\DispersalEnergies            = 0 \\AlternativeDispersalEnergies = 0 \\EnvironmentalEnergies        = 0.5749690495295121 \\InteractionEnergies          = 0 \\TotalEnergy                  = 0.5749690495295121\\FigureOfMerit                = 0\\SCiterations                 = -1/0\\ConvergenceCheck             = 0\\ComputationalTime            = 901\\\newpage 
+FreeRAM10 = 3.4073e+09
+threads = 12\\**** InputParameters from mpDPFT.input ****\\System 0\\Symmetry 1\\TaskType 0\\TaskParameterCount 0\\TaskHyperBox 0 0\\DIM 3\\Units 1\\edge 4\\steps 256\\S 1\\Abundances 1\\RelAcc 1e-05\\InternalAcc 0.01\\K 0\\Resources\\DensityExpression 11\\mpp 0.5 0.5\\Mpp 1 1 1e-06\\tauVec 1\\tVec 1\\TVec 1\\Environments 182\\stretchfactor 1\\Wall 0\\Noise 0\\InterpolVQ 0\\Interactions 0\\incrementalV 1\\muVec 5.5\\DeltamuModifier -3\\Mixer 0 10 -1\\thetaVec 0.3\\SCcriterion 1e-12\\maxSCcount 0\\method 1\\DelFieldMethod 2\\MovieQ 1\\Schedule 0\\EkinTypes 0\\alpha 0\\beta 4\\gamma 0\\gammaH 0\\degeneracy 1\\regularize 0\\RegularizationThreshold 0.375\\Print 2\\\newpage 
+**** HardCodedParameters ****\\Deltax 0.015625\\k0 -201.062\\U 1\\KD.ExportCleanDensity 100\\KD.UseTriangulation 0\\KD.UpdateTriangulation 1\\KD.IntermediateCleanUp 0\\KD.ReevaluateTriangulation 100\\KD.NumChecks 100\\FocalDensitySteps 256\\KD.MergerRatioThreshold 0.1\\KD.RemovalFraction 0.6\\KD.RetainSurplusFraction 0.1\\Symmetry 1\\SplineType 1\\InterpolAcc 0.1\\UpdateSymMaskFraction 0.05\\FourierFilterPercentage 50\\MaxIteration 4\\SmearingExtent 0.09375 = 6*Deltax\\ConvolutionSigma -0.00439453\\ConjugateGradientDescent: ConjGradParam ( epsf,epsg,epsx,diffstep ) = ( 0 0 0 0 )\\rpow 1\\flatEnv 0\\AutomaticTratio 1e-06\\AllElectronPP 2\\AllElectronParam 47.1288\\libxcPolarization 1\\OutPrecision 16\\OutCut -2 0 2 0 \\MonitorFlag 0\\\newpage 
+**** FieldStats ****\\DenMin = -0.001007120166443464 \\DenMax = 0.4914811164627135 \\EnvMin = 0 \\EnvMax = 24 \\VMin = 0 \\VMax = 24 \\**** Final Output Variables ****\\FinalAbundances              = 0.9999923694650915 \\TargetAbundances             = 1 \\RelativeAbundances           = 1 \\muVec                        = 3.936458202384769 \\DeltamuModifier              = -2.7\\Linear/Pulay-Mixings         = 0/0\\AuxilliaryEkin[s=0]          = 1.265842877992426 0.2435317206269301 2.191785485642371 1.592563280079889 \\AuxilliaryEint[s=0]          = 0 0 0 0 \\DispersalEnergies            = 0 \\AlternativeDispersalEnergies = 0 \\EnvironmentalEnergies        = 1.592686756258414 \\InteractionEnergies          = 0 \\TotalEnergy                  = 1.592686756258414\\FigureOfMerit                = 0\\SCiterations                 = -1/0\\ConvergenceCheck             = 0\\ComputationalTime            = 70\\\newpage 
 
  ***** produce plot and movie shells ****
-FreeRAM11 = 1.1107e+10
- TotalRunTime = 901.000000;  0 Error(s);  0 Warning(s)
+FreeRAM11 = 3.5449e+09
+EndTimer for ExportData: 23.215815 seconds
+ TotalRunTime = 86.000000;  0 Error(s);  0 Warning(s)
  EndOfControlFile
